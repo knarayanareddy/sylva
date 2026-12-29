@@ -35,6 +35,21 @@ Then visit [http://127.0.0.1:4173/](http://127.0.0.1:4173/).
 
 There is no install or build step. A browser with WebGL2 support is recommended; the page retains its layout and core content if the main Three.js scene cannot start.
 
+## Checks
+
+```bash
+python3 scripts/check-static.py
+```
+
+The check verifies that every local script, stylesheet, font, image, and iframe target exists, that no remote subresources are referenced, and that the main page keeps its Content-Security-Policy meta tag. The same command runs in `.github/workflows/ci.yml` with SHA-pinned actions, and Dependabot watches the workflow actions.
+
+## Security notes
+
+- `index.html` sets a Content-Security-Policy that allows only same-origin assets, inline styles/scripts already present in the page, and `data:` images. It blocks outbound connections, plugins, and form posts. The two liquid-metal studies stay in `sandbox="allow-scripts"` iframes without same-origin access.
+- The optional `?blades=` query parameter is clamped to 1,000–400,000 blades so a crafted link cannot request an unbounded number of instanced meshes. Normal defaults are 190,000 near and 60,000 far on desktop, and lower on narrow screens.
+- The page serves no user input through `innerHTML`; the only `innerHTML` assignments in the asset studies are fixed fallback strings.
+- The vendored Three.js build is r149 (2023). It is not loaded from a CDN and the page does not use its file loaders, but it is old. A future upgrade to a current Three.js release should be tested in a browser first because newer releases ship as ES modules and changed some renderer options.
+
 ## Project structure
 
 ```text
